@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Add Workout - ACEest Fitness & Gym{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header text-center">
+                <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add New Workout</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="workoutForm">
+                    <div class="mb-3">
+                        <label for="workout" class="form-label">
+                            <i class="fas fa-dumbbell me-1"></i>Workout Name
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="workout" 
+                               name="workout" 
+                               placeholder="e.g., Push-ups, Running, Squats" 
+                               required>
+                        <div class="form-text">Enter the name of your workout exercise.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="duration" class="form-label">
+                            <i class="fas fa-clock me-1"></i>Duration (minutes)
+                        </label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="duration" 
+                               name="duration" 
+                               placeholder="30" 
+                               min="1" 
+                               max="1440" 
+                               required>
+                        <div class="form-text">Enter the duration in minutes (1-1440).</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Add Workout
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Quick Add Suggestions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Quick Add Suggestions</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Cardio Workouts</h6>
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <button class="btn btn-sm btn-outline-primary quick-add" data-workout="Running" data-duration="30">Running (30min)</button>
+                            <button class="btn btn-sm btn-outline-primary quick-add" data-workout="Cycling" data-duration="45">Cycling (45min)</button>
+                            <button class="btn btn-sm btn-outline-primary quick-add" data-workout="Swimming" data-duration="30">Swimming (30min)</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Strength Training</h6>
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <button class="btn btn-sm btn-outline-primary quick-add" data-workout="Push-ups" data-duration="15">Push-ups (15min)</button>
+                            <button class="btn btn-sm btn-outline-primary quick-add" data-workout="Weight Lifting" data-duration="60">Weight Lifting (60min)</button>
+                            <button class="btn btn-sm btn-outline-primary quick-add" data-workout="Squats" data-duration="20">Squats (20min)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Quick add functionality
+    document.querySelectorAll('.quick-add').forEach(button => {
+        button.addEventListener('click', function() {
+            const workout = this.getAttribute('data-workout');
+            const duration = this.getAttribute('data-duration');
+            
+            document.getElementById('workout').value = workout;
+            document.getElementById('duration').value = duration;
+            
+            // Add visual feedback
+            this.classList.add('btn-primary');
+            this.classList.remove('btn-outline-primary');
+            
+            setTimeout(() => {
+                this.classList.remove('btn-primary');
+                this.classList.add('btn-outline-primary');
+            }, 1000);
+        });
+    });
+    
+    // Form validation
+    document.getElementById('workoutForm').addEventListener('submit', function(e) {
+        const workout = document.getElementById('workout').value.trim();
+        const duration = document.getElementById('duration').value;
+        
+        if (!workout) {
+            e.preventDefault();
+            alert('Please enter a workout name.');
+            return;
+        }
+        
+        if (!duration || duration < 1 || duration > 1440) {
+            e.preventDefault();
+            alert('Please enter a valid duration between 1 and 1440 minutes.');
+            return;
+        }
+    });
+</script>
+{% endblock %}

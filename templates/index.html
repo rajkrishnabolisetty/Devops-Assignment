@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ACEest Fitness & Gym{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="text-white"><i class="fas fa-chart-line me-2"></i>Workout Dashboard</h1>
+            <a href="{{ url_for('add_workout') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add New Workout
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <i class="fas fa-list-ol fa-2x mb-2"></i>
+                <h3>{{ workouts|length }}</h3>
+                <p class="mb-0">Total Workouts</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <i class="fas fa-clock fa-2x mb-2"></i>
+                <h3>{{ total_duration }}</h3>
+                <p class="mb-0">Total Minutes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <i class="fas fa-calculator fa-2x mb-2"></i>
+                <h3>{{ "%.1f"|format(total_duration / 60) if total_duration > 0 else "0.0" }}</h3>
+                <p class="mb-0">Total Hours</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-dumbbell me-2"></i>Your Workouts</h5>
+            </div>
+            <div class="card-body">
+                {% if workouts %}
+                    <div class="row">
+                        {% for workout in workouts %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card workout-card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title text-primary">
+                                            <i class="fas fa-running me-1"></i>{{ workout.workout }}
+                                        </h6>
+                                        <form method="POST" action="{{ url_for('delete_workout', workout_id=workout.id) }}" 
+                                              onsubmit="return confirm('Are you sure you want to delete this workout?')" 
+                                              class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-stopwatch text-muted me-2"></i>
+                                        <span class="text-muted">{{ workout.duration }} minutes</span>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-hashtag me-1"></i>Workout #{{ workout.id }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-dumbbell fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No workouts logged yet!</h4>
+                        <p class="text-muted mb-4">Start your fitness journey by adding your first workout.</p>
+                        <a href="{{ url_for('add_workout') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Your First Workout
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if workouts %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Average Workout Duration:</strong> 
+                            {{ "%.1f"|format(total_duration / workouts|length) }} minutes
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Longest Workout:</strong> 
+                            {{ workouts|map(attribute='duration')|max }} minutes
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
