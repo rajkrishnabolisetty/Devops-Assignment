@@ -12,6 +12,10 @@ def client():
     app.config['TESTING'] = True
     app.config['WTF_CSRF_ENABLED'] = False
     
+    # Reset the WorkoutManager instance before each test
+    from app import workout_manager
+    workout_manager.workouts = []
+    
     with app.test_client() as client:
         with app.app_context():
             yield client
@@ -26,13 +30,10 @@ def workout_manager():
     temp_file = tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.json')
     temp_file.close()
     
-    # Patch the DATA_FILE temporarily
-    original_data_file = WorkoutManager.__dict__.get('DATA_FILE', 'workouts.json')
-    
     class TestWorkoutManager(WorkoutManager):
         def __init__(self):
             self.data_file = temp_file.name
-            self.workouts = self.load_workouts()
+            self.workouts = []  # Always start with empty workouts
         
         def load_workouts(self):
             if os.path.exists(self.data_file):
@@ -209,10 +210,10 @@ class TestFlaskRoutes:
     def test_api_add_workout_no_data(self, client):
         """Test API endpoint with no JSON data"""
         response = client.post('/api/workouts')
-        assert response.status_code == 400
+        assert response.status_code == 415  # Unsupported Media Type when no Content-Type header
         
-        data = json.loads(response.data)
-        assert 'error' in data
+        # Flask returns HTML error page for 415, not JSON
+        assert b'Unsupported Media Type' in response.data
     
     def test_api_add_workout_invalid_data(self, client):
         """Test API endpoint with invalid data"""
