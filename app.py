@@ -124,14 +124,7 @@ def api_add_workout():
     else:
         return jsonify({'error': message, 'success': False}), 400
 
-@app.route('/health')
-def health_check():
-    """Health check endpoint for monitoring"""
-    return jsonify({
-        'status': 'healthy',
-        'service': 'ACEest Fitness Tracker',
-        'version': '1.0.0'
-    })
+
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

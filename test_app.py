@@ -176,15 +176,7 @@ class TestFlaskRoutes:
         })
         assert response.status_code == 200
     
-    def test_health_check(self, client):
-        """Test health check endpoint"""
-        response = client.get('/health')
-        assert response.status_code == 200
-        
-        data = json.loads(response.data)
-        assert data['status'] == 'healthy'
-        assert data['service'] == 'ACEest Fitness Tracker'
-        assert 'version' in data
+
     
     def test_api_get_workouts_empty(self, client):
         """Test API endpoint for getting workouts when empty"""

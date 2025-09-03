@@ -66,7 +66,26 @@ pytest test_app.py -v
 - `GET /api/workouts` - Get all workouts
 - `POST /api/workouts` - Add workout
 - `DELETE /api/workouts/<id>` - Delete workout
-- `GET /health` - Health check
 
+## GitHub Actions Pipeline
+
+A brief overview of the GitHub Actions pipeline:
+
+### Pipeline Structure
+The CI/CD pipeline consists of 3 main jobs:
+
+1. **Test** - Runs unit tests with pytest
+2. **Docker Build** - Builds and tests Docker image
+3. **Deploy** - Simulates deployment (runs only on main branch)
+
+### Workflow Triggers
+- Push to main/master branch
+- Pull requests to main/master branch
+
+### Key Features
+- Python 3.11 environment
+- Automated testing with pytest
+- Docker image building and basic functionality testing
+- Simple deployment simulation
 
 
